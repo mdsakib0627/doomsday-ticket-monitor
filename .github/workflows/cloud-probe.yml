@@ -1,0 +1,43 @@
+name: Check Star Cineplex cloud access
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "*/5 * * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Test official SKS Tower page
+        run: |
+          python - <<'PY'
+          import re
+          import requests
+          from html import unescape
+
+          url = "https://starcineplex.com/branches/sks-tower"
+          headers = {
+              "User-Agent": "Mozilla/5.0 (compatible; DoomsdayTicketMonitor/1.0)"
+          }
+          response = requests.get(url, headers=headers, timeout=30)
+          html = response.text
+          title = re.search(r"<title[^>]*>(.*?)</title>", html, re.I | re.S)
+          text = unescape(re.sub(r"<[^>]+>", " ", html))
+          text = re.sub(r"\\s+", " ", text)
+
+          print("HTTP_STATUS:", response.status_code)
+          print("FINAL_URL:", response.url)
+          print("CONTENT_LENGTH:", len(html))
+          print("PAGE_TITLE:", title.group(1).strip() if title else "(not found)")
+          print("CLOUDFLARE_CHALLENGE:", any(
+              marker in html.lower()
+              for marker in ["cf-chl-", "just a moment", "cloudflare"]
+          ))
+          for term in ["doomsday", "avengers", "booking", "book now", "sks"]:
+              print(f"CONTAINS_{term.upper().replace(' ', '_')}:", term in text.lower())
+          print("TEXT_SAMPLE:", text[:1800])
+          PY

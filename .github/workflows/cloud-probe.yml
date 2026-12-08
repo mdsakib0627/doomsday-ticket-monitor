@@ -13,7 +13,7 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - name: Test Star Cineplex on Ki Chole
+      - name: Test public movie and seat-selection pages
         run: |
           python - <<'PY'
           import re
@@ -21,8 +21,8 @@ jobs:
           from html import unescape
 
           urls = [
-              "https://kichole.com/",
-              "https://star-cineplex.kichole.com/",
+              "https://kichole.com/movies/spider-man-brand-new-day?utm_source=chatgpt.com#showtimes",
+              "https://starcineplex.com/shows/6bc2ffdf-8daa-4693-91d5-fe9c6e99fcab/seats",
           ]
           headers = {
               "User-Agent": "Mozilla/5.0 (compatible; DoomsdayTicketMonitor/1.0)"
@@ -43,9 +43,9 @@ jobs:
                       marker in html.lower()
                       for marker in ["cf-chl-", "just a moment", "cloudflare"]
                   ))
-                  for term in ["doomsday", "avengers", "star cineplex", "sks", "movie"]:
+                  for term in ["spider-man", "clayface", "sks tower", "showtime", "seat"]:
                       print(f"CONTAINS_{term.upper().replace(' ', '_')}:", term in text.lower())
-                  print("TEXT_SAMPLE:", text[:1300])
+                  print("TEXT_SAMPLE:", text[:1800])
               except Exception as exc:
                   print("REQUEST_ERROR:", repr(exc))
           PY

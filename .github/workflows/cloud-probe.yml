@@ -1,4 +1,4 @@
-name: Check Ki Chole cloud access
+name: Test official SKS Tower showtimes access
 
 on:
   workflow_dispatch:
@@ -13,7 +13,7 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - name: Test public movie and seat-selection pages
+      - name: Test official branch and showtimes pages
         run: |
           python - <<'PY'
           import re
@@ -21,8 +21,8 @@ jobs:
           from html import unescape
 
           urls = [
-              "https://kichole.com/movies/spider-man-brand-new-day?utm_source=chatgpt.com#showtimes",
-              "https://starcineplex.com/shows/6bc2ffdf-8daa-4693-91d5-fe9c6e99fcab/seats",
+              "https://starcineplex.com/branches/sks-tower",
+              "https://starcineplex.com/showtimes",
           ]
           headers = {
               "User-Agent": "Mozilla/5.0 (compatible; DoomsdayTicketMonitor/1.0)"
@@ -43,9 +43,9 @@ jobs:
                       marker in html.lower()
                       for marker in ["cf-chl-", "just a moment", "cloudflare"]
                   ))
-                  for term in ["spider-man", "clayface", "sks tower", "showtime", "seat"]:
+                  for term in ["avengers", "doomsday", "sks tower", "showtimes", "buy tickets"]:
                       print(f"CONTAINS_{term.upper().replace(' ', '_')}:", term in text.lower())
-                  print("TEXT_SAMPLE:", text[:1800])
+                  print("TEXT_SAMPLE:", text[:2500])
               except Exception as exc:
                   print("REQUEST_ERROR:", repr(exc))
           PY
